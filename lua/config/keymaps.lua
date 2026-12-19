@@ -92,6 +92,18 @@ map("n", "<F10>", dap_call("step_over"), { desc = "Step over" })
 map("n", "<F11>", dap_call("step_into"), { desc = "Step into" })
 map("n", "<S-F11>", dap_call("step_out"), { desc = "Step out" })
 
+-- macOS Cmd (<D-…>) versions of the VS Code keys. The terminal must pass Cmd
+-- through: Ghostty does for any Cmd combo it has no binding of its own for.
+-- The Ctrl versions above keep working too.
+map({ "n", "i", "x" }, "<D-s>", "<cmd>write<cr>", { desc = "Save file" })
+map("n", "<D-p>", "<cmd>Telescope find_files<cr>", { desc = "Find files" })
+map("n", "<D-b>", "<cmd>NvimTreeToggle<cr>", { desc = "Toggle explorer" })
+map("n", "<D-S-e>", "<cmd>NvimTreeFocus<cr>", { desc = "Focus explorer" })
+map("n", "<D-/>", "gcc", { remap = true, desc = "Toggle comment" })
+map("x", "<D-/>", "gc", { remap = true, desc = "Toggle comment" })
+map({ "n", "x" }, "<D-.>", vim.lsp.buf.code_action, { desc = "Code actions" })
+map("n", "<D-S-m>", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Problems panel" })
+
 -- Diff view (gitsigns hunk keys are set per buffer in lua/plugins/git.lua).
 map("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", { desc = "Open diff view" })
 map("n", "<leader>gD", "<cmd>DiffviewClose<cr>", { desc = "Close diff view" })
