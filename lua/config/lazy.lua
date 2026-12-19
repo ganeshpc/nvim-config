@@ -15,21 +15,22 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Make sure to setup `mapleader` and `maplocalleader` before
--- loading lazy.nvim so that mappings are correct.
--- This is also a good place to setup other settings (vim.opt)
-vim.g.mapleader = " "
-vim.g.maplocalleader = "\\"
-
--- Setup lazy.nvim
+-- Leader is set in config/options.lua, which init.lua loads before this file.
 require("lazy").setup({
   spec = {
-    -- import your plugins
     { import = "plugins" },
   },
-  -- Configure any other settings here. See the documentation for more details.
-  -- colorscheme that will be used when installing plugins.
-  install = { colorscheme = { "habamax" } },
-  -- automatically check for plugin updates
-  checker = { enabled = true },
+  install = { colorscheme = { "vscode", "habamax" } },
+  -- No update nag on startup. Run :Lazy check when you want it.
+  checker = { enabled = false },
+  change_detection = { notify = false },
+  -- No plugin here is a luarocks package. Leaving this on makes :checkhealth
+  -- report an error for a hererocks install we never use.
+  rocks = { enabled = false },
+  ui = { border = "rounded" },
+  performance = {
+    rtp = {
+      disabled_plugins = { "gzip", "tarPlugin", "tohtml", "tutor", "zipPlugin" },
+    },
+  },
 })

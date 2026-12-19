@@ -1,6 +1,5 @@
-vim.cmd("set expandtab")
-vim.cmd("set tabstop=2")
-vim.cmd("set softtabstop=2")
-vim.cmd("set shiftwidth=2")
-
+-- Options first so the leader and editor settings exist before plugins load.
+require("config.options")
+require("config.keymaps")
+require("config.autocmds")
 require("config.lazy")

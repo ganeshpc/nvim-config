@@ -1,3 +1,6 @@
+-- Fuzzy finder. Keys live in lua/config/keymaps.lua:
+-- <C-p> / <leader>ff files, <leader>fg grep, <leader>fb buffers,
+-- <leader>fh help, <leader>fr recent, <C-S-p> command palette, <C-S-f> search.
 return {
   "nvim-telescope/telescope.nvim",
   branch = "master",
@@ -6,17 +9,15 @@ return {
     "nvim-lua/plenary.nvim",
     { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
   },
-  keys = {
-    { "<C-p>", "<cmd>Telescope find_files<cr>", desc = "Find files" },
-    { "<leader>ff", "<cmd>Telescope find_files<cr>", desc = "Find files" },
-    { "<leader>fg", "<cmd>Telescope live_grep<cr>", desc = "Live grep" },
-    { "<leader>fb", "<cmd>Telescope buffers<cr>", desc = "Buffers" },
-    { "<leader>fh", "<cmd>Telescope help_tags<cr>", desc = "Help tags" },
-    { "<leader>fr", "<cmd>Telescope oldfiles<cr>", desc = "Recent files" },
-  },
   config = function()
     local telescope = require("telescope")
-    telescope.setup({})
+    -- Prompt at the top, like VS Code's quick open.
+    telescope.setup({
+      defaults = {
+        sorting_strategy = "ascending",
+        layout_config = { prompt_position = "top" },
+      },
+    })
     pcall(telescope.load_extension, "fzf")
   end,
 }
