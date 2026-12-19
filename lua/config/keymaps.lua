@@ -103,6 +103,9 @@ map("n", "<D-/>", "gcc", { remap = true, desc = "Toggle comment" })
 map("x", "<D-/>", "gc", { remap = true, desc = "Toggle comment" })
 map({ "n", "x" }, "<D-.>", vim.lsp.buf.code_action, { desc = "Code actions" })
 map("n", "<D-S-m>", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Problems panel" })
+-- These two are unbound in ~/.config/ghostty/config so Ghostty passes them on.
+map("n", "<D-S-p>", "<cmd>Telescope commands<cr>", { desc = "Command palette" })
+map("n", "<D-S-f>", "<cmd>Telescope live_grep<cr>", { desc = "Search in files" })
 
 -- Diff view (gitsigns hunk keys are set per buffer in lua/plugins/git.lua).
 map("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", { desc = "Open diff view" })
