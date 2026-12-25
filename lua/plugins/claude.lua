@@ -5,7 +5,34 @@ return {
   "coder/claudecode.nvim",
   dependencies = { "folke/snacks.nvim" },
   cmd = { "ClaudeCode", "ClaudeCodeFocus", "ClaudeCodeSend", "ClaudeCodeAdd" },
+  init = function()
+    -- Mouse wheel over the Claude panel scrolls Claude's conversation, even
+    -- when the panel isn't focused. Without this, Neovim scrolls the terminal
+    -- buffer itself and the whole screen (input box included) moves.
+    -- We send the wheel to Claude as a terminal mouse event (SGR encoding).
+    local function wheel(key, button)
+      return function()
+        local pos = vim.fn.getmousepos()
+        local win = pos.winid
+        local buf = win ~= 0 and vim.api.nvim_win_get_buf(win) or nil
+        local chan = buf and vim.bo[buf].buftype == "terminal" and vim.bo[buf].filetype == "claudecode"
+          and vim.bo[buf].channel
+        if chan and chan > 0 and pos.winrow > 0 then
+          vim.api.nvim_chan_send(chan, string.format("\27[<%d;%d;%dM", button, math.max(pos.wincol, 1), pos.winrow))
+        else
+          vim.api.nvim_feedkeys(vim.keycode(key), "n", false)
+        end
+      end
+    end
+    for _, mode in ipairs({ "n", "i", "x" }) do
+      vim.keymap.set(mode, "<ScrollWheelUp>", wheel("<ScrollWheelUp>", 64), { desc = "Scroll" })
+      vim.keymap.set(mode, "<ScrollWheelDown>", wheel("<ScrollWheelDown>", 65), { desc = "Scroll" })
+    end
+  end,
   opts = {
+    -- Fullscreen mode: the input box stays fixed at the bottom and the
+    -- wheel scrolls only the conversation (Claude Code's /tui fullscreen).
+    env = { CLAUDE_CODE_NO_FLICKER = "1" },
     terminal = {
       -- Keep Claude inside Neovim. "auto" would open a separate Ghostty pane.
       provider = "snacks",
