@@ -1,9 +1,41 @@
 -- File explorer on the left: icons (nvim-web-devicons) and git status.
 -- Toggle with Ctrl-B, focus with Ctrl-Shift-E (see lua/config/keymaps.lua).
+-- Opens at startup like VS Code's sidebar; the cursor stays in the editor.
 return {
   "nvim-tree/nvim-tree.lua",
   dependencies = { "nvim-tree/nvim-web-devicons" },
-  cmd = { "NvimTreeToggle", "NvimTreeFocus", "NvimTreeFindFile" },
+  lazy = false,
+  config = function(_, opts)
+    require("nvim-tree").setup(opts)
+
+    vim.api.nvim_create_autocmd("VimEnter", {
+      group = vim.api.nvim_create_augroup("explorer_on_start", { clear = true }),
+      once = true,
+      callback = function()
+        local buf = vim.api.nvim_get_current_buf()
+        local arg = vim.fn.argc() > 0 and vim.fn.argv(0) or ""
+        -- Not for git commit messages, diffs, or reading from stdin.
+        if vim.o.diff or vim.tbl_contains({ "gitcommit", "gitrebase" }, vim.bo[buf].filetype)
+          or vim.g.explorer_started_with_stdin then
+          return
+        end
+        -- `nvim some/dir`: make it the cwd and replace the directory buffer with an empty one.
+        if arg ~= "" and vim.fn.isdirectory(arg) == 1 then
+          vim.cmd.cd(arg)
+          vim.cmd.enew()
+          vim.api.nvim_buf_delete(buf, { force = true })
+        end
+        require("nvim-tree.api").tree.toggle({ focus = false })
+      end,
+    })
+    vim.api.nvim_create_autocmd("StdinReadPre", {
+      group = "explorer_on_start",
+      once = true,
+      callback = function()
+        vim.g.explorer_started_with_stdin = true
+      end,
+    })
+  end,
   opts = {
     -- Keep the default keys, and add VS Code-style single click:
     -- one click opens a file or expands/collapses a folder.
@@ -20,6 +52,8 @@ return {
     end,
     view = { width = 32, side = "left" },
     hijack_netrw = true,
+    -- Directory arguments are handled in the VimEnter autocmd above.
+    hijack_directories = { enable = false },
     git = { enable = true },
     renderer = {
       group_empty = true,
