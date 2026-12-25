@@ -25,6 +25,9 @@ vim.diagnostic.config({
   float = { border = "rounded", source = true },
 })
 
+-- ▶ Run in the top-right of files we can run (lua/config/runner.lua).
+require("config.runner").setup()
+
 -- Ruff is the linter/formatter; basedpyright owns hover so the two don't fight.
 vim.api.nvim_create_autocmd("LspAttach", {
   group = group,

@@ -92,6 +92,16 @@ map("n", "<F10>", dap_call("step_over"), { desc = "Step over" })
 map("n", "<F11>", dap_call("step_into"), { desc = "Step into" })
 map("n", "<S-F11>", dap_call("step_out"), { desc = "Step out" })
 
+-- Run without debugging (VS Code: Ctrl-F5, and the ▶ Run button in the window bar).
+-- F5 above stays the debugger. <leader>r is the same run, for terminals that
+-- cannot send Ctrl-F5. which-key shows the "Run file" description on Space.
+map("n", "<C-F5>", function()
+  require("config.runner").run()
+end, { desc = "Run file" })
+map("n", "<leader>r", function()
+  require("config.runner").run()
+end, { desc = "Run file" })
+
 -- macOS Cmd (<D-…>) versions of the VS Code keys. The terminal must pass Cmd
 -- through: Ghostty does for any Cmd combo it has no binding of its own for.
 -- The Ctrl versions above keep working too.
