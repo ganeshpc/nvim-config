@@ -12,11 +12,16 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 vim.diagnostic.config({
   virtual_text = { spacing = 2, prefix = "●" },
   signs = {
-    text = {
+    text = vim.g.have_nerd_font and {
       [vim.diagnostic.severity.ERROR] = "",
       [vim.diagnostic.severity.WARN] = "",
       [vim.diagnostic.severity.INFO] = "",
       [vim.diagnostic.severity.HINT] = "",
+    } or {
+      [vim.diagnostic.severity.ERROR] = "E",
+      [vim.diagnostic.severity.WARN] = "W",
+      [vim.diagnostic.severity.INFO] = "I",
+      [vim.diagnostic.severity.HINT] = "H",
     },
   },
   underline = true,

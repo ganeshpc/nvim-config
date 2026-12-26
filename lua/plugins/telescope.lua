@@ -11,13 +11,31 @@ return {
   },
   config = function()
     local telescope = require("telescope")
-    -- Prompt at the top, like VS Code's quick open.
-    telescope.setup({
+    local actions = require("telescope.actions")
+    local opts = {
       defaults = {
         sorting_strategy = "ascending",
         layout_config = { prompt_position = "top" },
+        -- Insert-mode Esc normally only leaves insert mode, so the picker stays
+        -- open until a second Esc. One Esc closes it, like VS Code.
+        mappings = {
+          i = {
+            ["<esc>"] = actions.close,
+          },
+        },
       },
-    })
+    }
+    -- File results ask nvim-web-devicons for a glyph. Skip that without a Nerd Font.
+    if not vim.g.have_nerd_font then
+      opts.pickers = {}
+      for name, value in pairs(require("telescope.builtin")) do
+        if type(value) == "function" then
+          opts.pickers[name] = { disable_devicons = true }
+        end
+      end
+    end
+    -- Prompt at the top, like VS Code's quick open.
+    telescope.setup(opts)
     pcall(telescope.load_extension, "fzf")
   end,
 }

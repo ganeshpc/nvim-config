@@ -18,7 +18,26 @@ return {
 
     local dap = require("dap")
     local dapui = require("dapui")
-    dapui.setup()
+    if vim.g.have_nerd_font then
+      dapui.setup()
+    else
+      dapui.setup({
+        icons = { expanded = "v", collapsed = ">", current_frame = ">" },
+        controls = {
+          icons = {
+            pause = "||",
+            play = ">",
+            step_into = "v",
+            step_over = ">",
+            step_out = "^",
+            step_back = "<",
+            run_last = ">>",
+            terminate = "x",
+            disconnect = "x",
+          },
+        },
+      })
+    end
     require("nvim-dap-virtual-text").setup({ commented = true })
 
     local function ui_open()

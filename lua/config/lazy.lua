@@ -16,7 +16,7 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 -- Leader is set in config/options.lua, which init.lua loads before this file.
-require("lazy").setup({
+local lazy_opts = {
   spec = {
     { import = "plugins" },
   },
@@ -33,4 +33,29 @@ require("lazy").setup({
       disabled_plugins = { "gzip", "tarPlugin", "tohtml", "tutor", "zipPlugin" },
     },
   },
-})
+}
+-- :Lazy's sidebar icons are Nerd Font glyphs. Letters still say what each row is.
+if not vim.g.have_nerd_font then
+  lazy_opts.ui.icons = {
+    cmd = ">",
+    config = "*",
+    debug = "*",
+    event = "*",
+    favorite = "*",
+    ft = "f",
+    init = "*",
+    import = ">",
+    keys = "k",
+    lazy = "z",
+    loaded = "*",
+    not_loaded = "o",
+    plugin = "p",
+    runtime = "r",
+    require = "?",
+    source = "s",
+    start = ">",
+    task = "+",
+    list = { "*", ">", "+", "-" },
+  }
+end
+require("lazy").setup(lazy_opts)

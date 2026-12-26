@@ -69,7 +69,28 @@ return {
     git = { enable = true },
     renderer = {
       group_empty = true,
-      icons = { show = { git = true, file = true, folder = true, folder_arrow = true } },
+      icons = vim.g.have_nerd_font and {
+        show = { git = true, file = true, folder = true, folder_arrow = true },
+      } or {
+        -- Folder and file glyphs are private-use. Arrows and git marks below
+        -- are ordinary characters the default Terminal.app font can draw.
+        web_devicons = { file = { enable = false }, folder = { enable = false } },
+        show = { git = true, file = false, folder = false, folder_arrow = true },
+        symlink_arrow = " -> ",
+        glyphs = {
+          bookmark = "*",
+          folder = { arrow_closed = ">", arrow_open = "v" },
+          git = {
+            unstaged = "x",
+            staged = "+",
+            unmerged = "!",
+            renamed = ">",
+            untracked = "*",
+            deleted = "-",
+            ignored = ".",
+          },
+        },
+      },
     },
     update_focused_file = { enable = true },
     filters = { dotfiles = false },

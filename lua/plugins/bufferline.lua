@@ -4,8 +4,8 @@ return {
   event = "VeryLazy",
   dependencies = { "nvim-tree/nvim-web-devicons" },
   cmd = { "BufferLineCycleNext", "BufferLineCyclePrev" },
-  opts = {
-    options = {
+  opts = function()
+    local options = {
       mode = "buffers",
       diagnostics = "nvim_lsp",
       separator_style = "thin",
@@ -20,6 +20,14 @@ return {
           text_align = "left",
         },
       },
-    },
-  },
+    }
+    -- File-type and close glyphs are private-use. "x" and "<" are not.
+    if not vim.g.have_nerd_font then
+      options.show_buffer_icons = false
+      options.buffer_close_icon = "x"
+      options.left_trunc_marker = "<"
+      options.right_trunc_marker = ">"
+    end
+    return { options = options }
+  end,
 }

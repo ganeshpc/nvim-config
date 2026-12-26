@@ -12,6 +12,34 @@ vim.g.markdown_recommended_style = 0
 -- Format-on-save toggle (conform.nvim reads this). <leader>uf flips it.
 vim.g.format_on_save = true
 
+-- File icons (the private-use glyphs from a Nerd Font).
+-- Ghostty, kitty, and WezTerm draw those symbols themselves, so icons are on.
+-- Terminal.app, iTerm2, and tmux do not. NVIM_NERD_FONT=1 or 0 overrides this.
+-- To get icons in Terminal.app: install a Nerd Font, pick it in the Terminal
+-- profile, and set NVIM_NERD_FONT=1.
+local function detect_nerd_font()
+  local override = vim.env.NVIM_NERD_FONT
+  if override == "1" then
+    return true
+  end
+  if override == "0" then
+    return false
+  end
+  local program = (vim.env.TERM_PROGRAM or ""):lower()
+  -- tmux reports TERM_PROGRAM=tmux. It does not bundle a Nerd Font.
+  if program == "tmux" then
+    return false
+  end
+  if program == "ghostty" or program == "kitty" or program == "wezterm" then
+    return true
+  end
+  local term = (vim.env.TERM or ""):lower()
+  return term:find("ghostty", 1, true) ~= nil
+    or term:find("kitty", 1, true) ~= nil
+    or term:find("wezterm", 1, true) ~= nil
+end
+vim.g.have_nerd_font = detect_nerd_font()
+
 local opt = vim.opt
 
 -- 2-space indent, matching the previous init.lua.

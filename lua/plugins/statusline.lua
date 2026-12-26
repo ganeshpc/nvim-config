@@ -7,6 +7,8 @@ return {
     options = {
       theme = "auto",
       globalstatus = true,
+      -- Branch, diagnostics, and filetype icons are Nerd Font glyphs.
+      icons_enabled = vim.g.have_nerd_font,
       component_separators = { left = "│", right = "│" },
       section_separators = "",
     },

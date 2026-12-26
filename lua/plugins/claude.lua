@@ -68,7 +68,6 @@ return {
     },
   },
   keys = {
-    { "<leader>a", nil, desc = "AI (Claude)" },
     { "<leader>ac", "<cmd>ClaudeCode<cr>", desc = "Toggle Claude panel" },
     { "<leader>af", "<cmd>ClaudeCodeFocus<cr>", desc = "Focus Claude panel" },
     { "<leader>ar", "<cmd>ClaudeCode --resume<cr>", desc = "Resume a past chat" },
