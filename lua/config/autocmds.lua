@@ -38,3 +38,20 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end
   end,
 })
+
+-- Terminal windows (Claude panel, Run console, shell) take keys only in
+-- terminal mode. Enter it whenever one gets focus, by click or window switch.
+-- <C-\><C-n> still leaves it, and stays out until you focus the window again.
+vim.api.nvim_create_autocmd({ "WinEnter", "BufEnter", "TermOpen" }, {
+  group = vim.api.nvim_create_augroup("terminal_auto_insert", { clear = true }),
+  callback = function(ev)
+    if vim.bo[ev.buf].buftype ~= "terminal" then
+      return
+    end
+    vim.schedule(function()
+      if vim.api.nvim_get_current_buf() == ev.buf and vim.api.nvim_get_mode().mode == "n" then
+        vim.cmd.startinsert()
+      end
+    end)
+  end,
+})
