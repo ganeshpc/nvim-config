@@ -102,6 +102,11 @@ map("n", "<leader>r", function()
   require("config.runner").run()
 end, { desc = "Run file" })
 
+-- Drop the saved window layout for this folder. It is not written again on exit.
+map("n", "<leader>sf", function()
+  require("config.session").forget()
+end, { desc = "Forget folder session" })
+
 -- macOS Cmd (<D-…>) versions of the VS Code keys. The terminal must pass Cmd
 -- through: Ghostty does for any Cmd combo it has no binding of its own for.
 -- The Ctrl versions above keep working too.

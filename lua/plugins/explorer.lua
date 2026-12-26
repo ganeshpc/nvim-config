@@ -25,7 +25,19 @@ return {
           vim.cmd.enew()
           vim.api.nvim_buf_delete(buf, { force = true })
         end
-        require("nvim-tree.api").tree.toggle({ focus = false })
+        -- After :cd, before the tree. Two turns, on purpose:
+        -- 1. :source must not run inside this autocmd. Filetype detection
+        --    does not run from a non-nested autocmd, so treesitter, LSP,
+        --    and the buffer tabs would never start.
+        -- 2. On Neovim 0.13, nvim-tree closes every tree window from
+        --    SessionLoadPost, one turn after the session loads. Open the
+        --    tree after that close, and do not move the cursor into it.
+        vim.schedule(function()
+          require("config.session").restore()
+          vim.schedule(function()
+            require("nvim-tree.api").tree.toggle({ focus = false })
+          end)
+        end)
       end,
     })
     vim.api.nvim_create_autocmd("StdinReadPre", {

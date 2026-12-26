@@ -8,6 +8,7 @@ return {
     wk.add({
       { "<leader>f", group = "Find" },
       { "<leader>g", group = "Git" },
+      { "<leader>s", group = "Session" },
       { "<leader>u", group = "UI" },
     })
   end,
