@@ -29,6 +29,33 @@ return {
       vim.keymap.set(mode, "<ScrollWheelDown>", wheel("<ScrollWheelDown>", 65), { desc = "Scroll" })
     end
   end,
+  config = function(_, opts)
+    require("claudecode").setup(opts)
+    -- Opening or closing another split (the Run console) resizes the Claude
+    -- panel, and its fullscreen UI is left half-drawn. Once the layout has
+    -- settled, send Ctrl-L so Claude repaints itself.
+    local timer = assert(vim.uv.new_timer())
+    vim.api.nvim_create_autocmd("WinResized", {
+      group = vim.api.nvim_create_augroup("claude_repaint", { clear = true }),
+      callback = function()
+        local resized = vim.v.event.windows or {}
+        timer:stop()
+        timer:start(150, 0, vim.schedule_wrap(function()
+          for _, win in ipairs(resized) do
+            if vim.api.nvim_win_is_valid(win) then
+              local buf = vim.api.nvim_win_get_buf(win)
+              if vim.bo[buf].buftype == "terminal" and vim.bo[buf].filetype == "claudecode" then
+                local chan = vim.bo[buf].channel
+                if chan and chan > 0 then
+                  pcall(vim.api.nvim_chan_send, chan, "\12")
+                end
+              end
+            end
+          end
+        end))
+      end,
+    })
+  end,
   opts = {
     -- Fullscreen mode: the input box stays fixed at the bottom and the
     -- wheel scrolls only the conversation (Claude Code's /tui fullscreen).
