@@ -64,6 +64,7 @@ map("x", "<leader>/", "gc", { remap = true, desc = "Toggle comment" })
 -- F2 and F12 work in Terminal.app. Shift-F12 arrives as F20 there (see below).
 map("n", "<F2>", vim.lsp.buf.rename, { desc = "Rename symbol" })
 map("n", "<F12>", vim.lsp.buf.definition, { desc = "Go to definition" })
+map("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
 map("n", "<S-F12>", vim.lsp.buf.references, { desc = "Go to references" })
 map("n", "<F20>", vim.lsp.buf.references, { desc = "Go to references" })
 map("n", "<leader>cr", vim.lsp.buf.references, { desc = "Go to references" })
@@ -154,6 +155,10 @@ map("n", "<D-S-m>", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Problems pa
 -- These two are unbound in ~/.config/ghostty/config so Ghostty passes them on.
 map("n", "<D-S-p>", "<cmd>Telescope commands<cr>", { desc = "Command palette" })
 map("n", "<D-S-f>", "<cmd>Telescope live_grep<cr>", { desc = "Search in files" })
+-- Back and forward through the jump list, same as Ctrl-o and Ctrl-i. Also unbound
+-- in ~/.config/ghostty/config, where they would otherwise move between splits.
+map("n", "<D-M-Left>", "<C-o>", { desc = "Go back" })
+map("n", "<D-M-Right>", "<C-i>", { desc = "Go forward" })
 
 -- Diff view (gitsigns hunk keys are set per buffer in lua/plugins/git.lua).
 map("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", { desc = "Open diff view" })
