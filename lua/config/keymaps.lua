@@ -50,6 +50,11 @@ map({ "n", "i", "t" }, "<C-`>", "<cmd>ToggleTerm<cr>", { desc = "Toggle terminal
 map({ "n", "i", "t" }, "<C-\\>", "<cmd>ToggleTerm<cr>", { desc = "Toggle terminal" })
 map("n", "<leader>t", "<cmd>ToggleTerm<cr>", { desc = "Toggle terminal" })
 map("t", "<C-\\><C-n>", "<C-\\><C-n>", { desc = "Terminal to normal mode" })
+-- Space 1 to Space 8 show or hide that numbered terminal, creating it if needed.
+-- 9 is left out: it is the Run console (lua/config/runner.lua).
+for i = 1, 8 do
+  map("n", "<leader>" .. i, "<cmd>" .. i .. "ToggleTerm<cr>", { desc = "Toggle terminal " .. i })
+end
 
 -- Comment toggle. Neovim's built-in gc/gcc. Ctrl-/ arrives as Ctrl-_ (byte 0x1F)
 -- on terminals that cannot tell them apart. Space / is listed by which-key.
