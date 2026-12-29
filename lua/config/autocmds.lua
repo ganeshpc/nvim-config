@@ -33,6 +33,9 @@ vim.diagnostic.config({
 -- ▶ Run in the top-right of files we can run (lua/config/runner.lua).
 require("config.runner").setup()
 
+-- Closing a file goes to the previously opened one, not the explorer.
+require("config.close").setup()
+
 -- Ruff is the linter/formatter; basedpyright owns hover so the two don't fight.
 vim.api.nvim_create_autocmd("LspAttach", {
   group = group,
