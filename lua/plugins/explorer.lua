@@ -61,6 +61,25 @@ return {
           api.node.open.edit()
         end
       end, { buffer = bufnr, noremap = true, silent = true, nowait = true, desc = "nvim-tree: Open (single click)" })
+      -- The top line is the opened folder. By default, opening it moves the tree and
+      -- the working directory up to the parent. Make it a plain title, like VS Code.
+      -- "-" still goes up on purpose.
+      for _, key in ipairs({
+        "<LeftRelease>", "<2-LeftMouse>", "<2-RightMouse>", "<CR>", "o", "O", "<Tab>",
+        "<C-e>", "<C-v>", "<C-x>", "<C-t>", "<C-]>",
+      }) do
+        -- The tree is not the current buffer yet, and maparg() only reads that one.
+        local default = vim.api.nvim_buf_call(bufnr, function()
+          return vim.fn.maparg(key, "n", false, true)
+        end)
+        if default.buffer == 1 and default.callback then
+          vim.keymap.set("n", key, function()
+            if vim.api.nvim_win_get_cursor(0)[1] > 1 then
+              default.callback()
+            end
+          end, { buffer = bufnr, noremap = true, silent = true, nowait = true, desc = default.desc })
+        end
+      end
     end,
     view = { width = 32, side = "left" },
     hijack_netrw = true,
@@ -69,6 +88,7 @@ return {
     git = { enable = true },
     renderer = {
       group_empty = true,
+      root_folder_label = ":~", -- the default adds "/.."
       icons = vim.g.have_nerd_font and {
         show = { git = true, file = true, folder = true, folder_arrow = true },
       } or {
