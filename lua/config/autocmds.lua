@@ -1,5 +1,9 @@
 local group = vim.api.nvim_create_augroup("user_config", { clear = true })
 
+-- Before plugin hooks: a file that lands in a panel is moved to the editor
+-- while the command that opened it is still running.
+require("config.editor_window").setup()
+
 -- Brief flash on yank, same idea as VS Code's "copied" cue.
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = group,

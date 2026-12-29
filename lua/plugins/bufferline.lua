@@ -22,6 +22,40 @@ local function explorer_header()
   end
 end
 
+-- The x on a tab, or a right-click. Bufferline's default is "bdelete!", which
+-- drops unsaved changes without asking.
+local function close_tab(buf)
+  -- Scheduled: the question cannot be shown from inside the click.
+  vim.schedule(function()
+    if not vim.api.nvim_buf_is_valid(buf) then
+      return
+    end
+    if vim.bo[buf].modified then
+      local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":t")
+      local answer = vim.fn.confirm(
+        ("Save changes to %s?"):format(name ~= "" and name or "Untitled"),
+        "&Save\n&Don't save\n&Cancel", 1, "Question")
+      if answer == 1 then
+        local saved, err = pcall(vim.api.nvim_buf_call, buf, function()
+          vim.cmd("silent write")
+        end)
+        if not saved then
+          local reason = tostring(err):match("E%d+:[^\n]*") or "unknown error"
+          vim.notify("Not closed, saving failed: " .. reason, vim.log.levels.ERROR)
+        end
+        -- Also still modified when "write anyway?" on a read-only file got a no.
+        if vim.bo[buf].modified then
+          return
+        end
+      elseif answer ~= 2 then
+        return
+      end
+    end
+    vim.cmd.bdelete({ buf, bang = true })
+    require("bufferline.ui").refresh()
+  end)
+end
+
 return {
   "akinsho/bufferline.nvim",
   event = "VeryLazy",
@@ -35,6 +69,18 @@ return {
       always_show_bufferline = true,
       show_buffer_close_icons = true,
       show_close_icon = false,
+      -- Scheduled: the tab bar does not redraw correctly from inside the click.
+      -- The focused window is often a panel; open the file in the editor.
+      left_mouse_command = function(buf)
+        vim.schedule(function()
+          if vim.api.nvim_buf_is_valid(buf) then
+            require("config.editor_window").open(buf)
+            require("bufferline.ui").refresh()
+          end
+        end)
+      end,
+      close_command = close_tab,
+      right_mouse_command = close_tab,
       custom_areas = { left = explorer_header },
     }
     -- File-type and close glyphs are private-use. "x" and "<" are not.

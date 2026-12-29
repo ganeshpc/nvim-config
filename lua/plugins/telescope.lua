@@ -16,6 +16,11 @@ return {
       defaults = {
         sorting_strategy = "ascending",
         layout_config = { prompt_position = "top" },
+        -- Opened from the explorer or a panel: go straight to the editor, so a
+        -- search result keeps its line.
+        get_selection_window = function()
+          return require("config.editor_window").for_picker()
+        end,
         -- Insert-mode Esc normally only leaves insert mode, so the picker stays
         -- open until a second Esc. One Esc closes it, like VS Code.
         mappings = {
