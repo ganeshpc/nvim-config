@@ -15,7 +15,8 @@ return {
     sections = {
       lualine_a = { "mode" },
       lualine_b = { "branch", "diagnostics" },
-      lualine_c = { "filename" },
+      -- path = 2: absolute path. shorting_target = 0: never abbreviate folders.
+      lualine_c = { { "filename", path = 2, shorting_target = 0 } },
       lualine_x = {
         {
           function()
