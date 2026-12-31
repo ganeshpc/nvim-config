@@ -10,6 +10,8 @@ return {
       preset = "super-tab",
       ["<C-b>"] = { "fallback" },
       ["<C-f>"] = { "fallback" },
+      -- Cmd-Right arrives as Ctrl-e: close the menu, and still go to the end of the line.
+      ["<C-e>"] = { function(cmp) cmp.hide() end, "fallback" },
     },
     appearance = vim.g.have_nerd_font and { nerd_font_variant = "mono" } or {
       nerd_font_variant = "mono",

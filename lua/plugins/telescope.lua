@@ -15,6 +15,8 @@ return {
     local opts = {
       defaults = {
         sorting_strategy = "ascending",
+        -- Kept so search in files can reopen the last search (config/search.lua).
+        cache_picker = { num_pickers = 10 },
         layout_config = { prompt_position = "top" },
         -- Opened from the explorer or a panel: go straight to the editor, so a
         -- search result keeps its line.

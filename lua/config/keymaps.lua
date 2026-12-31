@@ -16,7 +16,7 @@ map({ "n", "i", "x" }, "<C-s>", "<cmd>write<cr>", { desc = "Save file" })
 -- Find / palette / search. Telescope loads when the command runs (cmd = "Telescope").
 map("n", "<C-p>", "<cmd>Telescope find_files<cr>", { desc = "Find files" })
 map("n", "<leader>ff", "<cmd>Telescope find_files<cr>", { desc = "Find files" })
-map("n", "<leader>fg", "<cmd>Telescope live_grep<cr>", { desc = "Live grep" })
+map("n", "<leader>fg", function() require("config.search").open() end, { desc = "Live grep" })
 map("n", "<leader>fb", "<cmd>Telescope buffers<cr>", { desc = "Buffers" })
 map("n", "<leader>fh", "<cmd>Telescope help_tags<cr>", { desc = "Help tags" })
 map("n", "<leader>fr", "<cmd>Telescope oldfiles<cr>", { desc = "Recent files" })
@@ -24,8 +24,8 @@ map("n", "<C-S-p>", "<cmd>Telescope commands<cr>", { desc = "Command palette" })
 map("n", "<C-S-P>", "<cmd>Telescope commands<cr>", { desc = "Command palette" })
 -- Ctrl-Shift-P is the same byte as Ctrl-P in Terminal.app, so Space p is the palette.
 map("n", "<leader>p", "<cmd>Telescope commands<cr>", { desc = "Command palette" })
-map("n", "<C-S-f>", "<cmd>Telescope live_grep<cr>", { desc = "Search in files" })
-map("n", "<C-S-F>", "<cmd>Telescope live_grep<cr>", { desc = "Search in files" })
+map("n", "<C-S-f>", function() require("config.search").open() end, { desc = "Search in files" })
+map("n", "<C-S-F>", function() require("config.search").open() end, { desc = "Search in files" })
 
 -- Explorer sidebar. Ctrl-B is also tmux's prefix, so Space e toggles it there too.
 map("n", "<C-b>", "<cmd>NvimTreeToggle<cr>", { desc = "Toggle explorer" })
@@ -33,6 +33,14 @@ map("n", "<leader>e", "<cmd>NvimTreeToggle<cr>", { desc = "Toggle explorer" })
 map("n", "<C-S-e>", "<cmd>NvimTreeFocus<cr>", { desc = "Focus explorer" })
 map("n", "<C-S-E>", "<cmd>NvimTreeFocus<cr>", { desc = "Focus explorer" })
 map("n", "<leader>E", "<cmd>NvimTreeFocus<cr>", { desc = "Focus explorer" })
+
+-- Back to the code from the explorer or a panel. Ctrl-W does it while typing in a
+-- terminal, where it would delete a word (Option-Backspace still does).
+local function focus_editor()
+  vim.api.nvim_set_current_win(require("config.editor_window").for_picker())
+end
+map("n", "<leader>w", focus_editor, { desc = "Focus editor" })
+map("t", "<C-w>", focus_editor, { desc = "Focus editor" })
 
 -- Buffer tabs. Ctrl-Tab needs the kitty keyboard protocol (Ghostty has it).
 -- Terminal.app keeps Ctrl-Tab for its own tabs. Shift-H / Shift-L, and Space b, work everywhere.
@@ -42,6 +50,10 @@ map("n", "<S-l>", "<cmd>BufferLineCycleNext<cr>", { desc = "Next buffer tab" })
 map("n", "<S-h>", "<cmd>BufferLineCyclePrev<cr>", { desc = "Previous buffer tab" })
 map("n", "<leader>bn", "<cmd>BufferLineCycleNext<cr>", { desc = "Next buffer tab" })
 map("n", "<leader>bp", "<cmd>BufferLineCyclePrev<cr>", { desc = "Previous buffer tab" })
+-- List of open files, last used first (VS Code's Ctrl-Tab; Ghostty keeps that key).
+map("n", "<leader><Tab>", function()
+  require("config.open_files").pick()
+end, { desc = "Switch open file" })
 
 -- Terminal at the bottom. Ctrl-` is the VS Code key; many terminals cannot send it.
 -- Ctrl-\ is a real control character. Space t is the one which-key shows.
@@ -116,6 +128,41 @@ map("n", "<leader>mk", "<cmd>move .-2<cr>==", { desc = "Move line up" })
 map("x", "<leader>mj", ":move '>+1<cr>gv=gv", { silent = true, desc = "Move selection down" })
 map("x", "<leader>mk", ":move '<-2<cr>gv=gv", { silent = true, desc = "Move selection up" })
 
+-- Mac cursor keys. Ghostty turns these into shell keys, so map what arrives:
+-- Option-Left/Right = Alt-b/Alt-f, Cmd-Left/Right = Ctrl-a/Ctrl-e, Cmd-Backspace = Ctrl-u.
+-- In insert mode Ctrl-u already deletes to the start of the line.
+local function word_left()
+  if vim.fn.search([[\<]], "bW") == 0 then
+    vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  end
+end
+local function word_right()
+  local pos = vim.fn.searchpos([[\>]], "nW")
+  if pos[1] == 0 then
+    pos = { vim.fn.line("$"), vim.fn.col({ vim.fn.line("$"), "$" }) }
+  end
+  vim.api.nvim_win_set_cursor(0, { pos[1], pos[2] - 1 })
+end
+-- First non-blank character, then column 1 when pressed again.
+local function line_start()
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  local indent = #vim.api.nvim_get_current_line():match("^%s*")
+  vim.api.nvim_win_set_cursor(0, { row, col == indent and 0 or indent })
+end
+map("i", "<M-b>", word_left, { desc = "Previous word" })
+map("i", "<M-f>", word_right, { desc = "End of word" })
+map({ "n", "x" }, "<M-b>", "b", { desc = "Previous word" })
+map({ "n", "x" }, "<M-f>", "w", { desc = "Next word" })
+map({ "n", "i", "x" }, "<C-a>", line_start, { desc = "Start of line" })
+map("i", "<C-e>", "<End>", { desc = "End of line" })
+map("i", "<M-BS>", "<C-g>u<C-w>", { desc = "Delete previous word" })
+map("c", "<M-b>", "<S-Left>", { desc = "Previous word" })
+map("c", "<M-f>", "<S-Right>", { desc = "Next word" })
+map("c", "<C-a>", "<Home>", { desc = "Start of line" })
+map("c", "<M-BS>", "<C-w>", { desc = "Delete previous word" })
+-- Ctrl-a used to add 1 to a number. Ctrl-x still subtracts.
+map({ "n", "x" }, "<leader>+", "<C-a>", { desc = "Increment number" })
+
 -- Debugger. Plugins load on first use so startup stays fast.
 -- F5, F9, F10, F11, F12 work in Terminal.app. Shift-F5 arrives as F13,
 -- Shift-F11 as F19. Ctrl-F5 is not sent; Space r runs the file.
@@ -125,11 +172,26 @@ local function dap_call(method)
     require("dap")[method]()
   end
 end
+-- Stop the session. With none running, close the output left from the last one.
+local function dap_stop()
+  require("lazy").load({ plugins = { "nvim-dap" } })
+  if require("dap").session() then
+    require("dap").terminate()
+  else
+    require("dapui").close()
+  end
+end
 map("n", "<F5>", dap_call("continue"), { desc = "Start or continue debugging" })
-map("n", "<S-F5>", dap_call("terminate"), { desc = "Stop debugging" })
-map("n", "<F13>", dap_call("terminate"), { desc = "Stop debugging" })
-map("n", "<leader>ds", dap_call("terminate"), { desc = "Stop debugging" })
+map("n", "<S-F5>", dap_stop, { desc = "Stop debugging, or close its output" })
+map("n", "<F13>", dap_stop, { desc = "Stop debugging, or close its output" })
+map("n", "<leader>ds", dap_stop, { desc = "Stop debugging, or close its output" })
+map("n", "<leader>du", function()
+  require("lazy").load({ plugins = { "nvim-dap" } })
+  require("dapui").toggle({ layout = 2 })
+end, { desc = "Show or hide debug output" })
 map("n", "<F9>", dap_call("toggle_breakpoint"), { desc = "Toggle breakpoint" })
+-- Clicking left of the code toggles a breakpoint too.
+require("config.breakpoint_click").setup()
 map("n", "<F10>", dap_call("step_over"), { desc = "Step over" })
 map("n", "<F11>", dap_call("step_into"), { desc = "Step into" })
 map("n", "<S-F11>", dap_call("step_out"), { desc = "Step out" })
@@ -164,7 +226,7 @@ map({ "n", "x" }, "<D-.>", vim.lsp.buf.code_action, { desc = "Code actions" })
 map("n", "<D-S-m>", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Problems panel" })
 -- These two are unbound in ~/.config/ghostty/config so Ghostty passes them on.
 map("n", "<D-S-p>", "<cmd>Telescope commands<cr>", { desc = "Command palette" })
-map("n", "<D-S-f>", "<cmd>Telescope live_grep<cr>", { desc = "Search in files" })
+map("n", "<D-S-f>", function() require("config.search").open() end, { desc = "Search in files" })
 -- Back and forward through the jump list, same as Ctrl-o and Ctrl-i. Also unbound
 -- in ~/.config/ghostty/config, where they would otherwise move between splits.
 map("n", "<D-M-Left>", "<C-o>", { desc = "Go back" })
@@ -173,3 +235,9 @@ map("n", "<D-M-Right>", "<C-i>", { desc = "Go forward" })
 -- Diff view (gitsigns hunk keys are set per buffer in lua/plugins/git.lua).
 map("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", { desc = "Open diff view" })
 map("n", "<leader>gD", "<cmd>DiffviewClose<cr>", { desc = "Close diff view" })
+
+-- " wraps the selection in quotes (V: from first to last non-blank); register z keeps the clipboard intact
+map("x", '"', function()
+  local linewise = vim.fn.mode() == "V" and "<Esc>'<^v'>g_" or ""
+  return linewise .. '"zc""<Esc>"zP'
+end, { expr = true, desc = "Wrap selection in quotes" })

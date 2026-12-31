@@ -8,6 +8,29 @@ return {
   config = function(_, opts)
     require("nvim-tree").setup(opts)
 
+    -- The explorer stays in Normal mode: no Insert, Replace, Visual or Select,
+    -- also when it is entered by a click while typing in a file.
+    vim.api.nvim_create_autocmd({ "ModeChanged", "BufEnter", "WinEnter" }, {
+      group = vim.api.nvim_create_augroup("explorer_normal_mode", { clear = true }),
+      callback = function()
+        if vim.bo.filetype ~= "NvimTree" then
+          return
+        end
+        -- Scheduled: the mode cannot be changed from inside the change.
+        vim.schedule(function()
+          if vim.bo.filetype ~= "NvimTree" then
+            return
+          end
+          local mode = vim.api.nvim_get_mode().mode
+          if mode:find("^[iR]") then
+            vim.cmd.stopinsert()
+          elseif mode:find("^[vV\22sS\19]") then
+            vim.cmd.normal({ "\27", bang = true })
+          end
+        end)
+      end,
+    })
+
     vim.api.nvim_create_autocmd("VimEnter", {
       group = vim.api.nvim_create_augroup("explorer_on_start", { clear = true }),
       once = true,
@@ -54,6 +77,10 @@ return {
     on_attach = function(bufnr)
       local api = require("nvim-tree.api")
       api.config.mappings.default_on_attach(bufnr)
+      -- Keys that would leave Normal mode do nothing (see explorer_normal_mode above).
+      for _, key in ipairs({ "i", "A", "v", "V", "gi", "gI", "gv", "gh", "gH", "gR" }) do
+        vim.keymap.set("n", key, "<Nop>", { buffer = bufnr, nowait = true })
+      end
       vim.keymap.set("n", "<LeftRelease>", function()
         -- Only act when the click landed inside the tree (not e.g. a window-border drag).
         local pos = vim.fn.getmousepos()

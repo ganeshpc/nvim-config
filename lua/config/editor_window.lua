@@ -27,6 +27,11 @@ local function is_panel_buf(buf)
   return ft:sub(1, 6) == "dapui_"
 end
 
+-- Also true for the explorer. The tab bar leaves these windows out.
+function M.is_side_panel(buf)
+  return is_panel_buf(buf) or vim.bo[buf].filetype == "NvimTree"
+end
+
 local function is_file_win(win)
   if not win or not vim.api.nvim_win_is_valid(win) or saved[win] then
     return false

@@ -166,6 +166,25 @@ local function launch(cmd, dir)
   vim.schedule(apply_all)
 end
 
+-- Save every changed file, since the program may import any of them. Returns the
+-- names that could not be saved. Untitled buffers have no path, so they are skipped.
+local function save_all()
+  local failed = {}
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    local name = vim.api.nvim_buf_get_name(buf)
+    if vim.bo[buf].modified and vim.bo[buf].buftype == "" and name ~= "" then
+      local ok = pcall(vim.api.nvim_buf_call, buf, function()
+        vim.cmd.write()
+      end)
+      -- Still modified when an "overwrite anyway?" question got a no.
+      if not ok or vim.bo[buf].modified then
+        failed[#failed + 1] = vim.fn.fnamemodify(name, ":t")
+      end
+    end
+  end
+  return failed
+end
+
 function M.run(buf)
   buf = buf or vim.api.nvim_get_current_buf()
   if not vim.api.nvim_buf_is_valid(buf) then
@@ -185,14 +204,10 @@ function M.run(buf)
     vim.notify(ft ~= "" and ("Can't run a " .. ft .. " file") or "Can't run this file", vim.log.levels.WARN)
     return
   end
-  if vim.bo[buf].modified then
-    local saved = pcall(vim.api.nvim_buf_call, buf, function()
-      vim.cmd.write()
-    end)
-    if not saved then
-      vim.notify("Save failed, not running", vim.log.levels.ERROR)
-      return
-    end
+  local failed = save_all()
+  if #failed > 0 then
+    vim.notify("Not running, couldn't save: " .. table.concat(failed, ", "), vim.log.levels.ERROR)
+    return
   end
   launch(cmd, root)
 end

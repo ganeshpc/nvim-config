@@ -1,25 +1,73 @@
--- Buffer tabs along the top, starting where the editor starts, not above the explorer.
+-- Buffer tabs along the top, only as wide as the editor: not above the explorer,
+-- the debug panels or Claude.
 
--- The "Explorer" header above the sidebar. Not bufferline's own `offsets`: that
--- misses the tree when splits nest deeper (terminal open, then the Claude panel),
--- and the tabs jump left over the explorer. Here we look for the window itself.
-local function explorer_header()
+-- Titles for the tab bar above a side panel. Anything else gets a blank header.
+local function panel_title(ft)
+  if ft == "NvimTree" then
+    return " Explorer"
+  elseif ft == "claudecode" then
+    return " Claude"
+  elseif ft == "dap-repl" or ft:sub(1, 6) == "dapui_" then
+    return " Debug"
+  end
+  return ""
+end
+
+-- The panels touching the tab bar, to the left and right of the files. Not
+-- bufferline's own `offsets`: that misses the tree when splits nest deeper
+-- (terminal open, then the Claude panel), and only finds the outermost panel,
+-- while a debug session puts its own to the left of the explorer.
+local function side_panels()
+  local top, row = {}, math.huge
   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-    local buf = vim.api.nvim_win_get_buf(win)
-    if vim.bo[buf].filetype == "NvimTree"
-      and vim.api.nvim_win_get_config(win).relative == ""
-      and vim.api.nvim_win_get_position(win)[2] == 0 then
-      local width = vim.api.nvim_win_get_width(win)
-      if width >= vim.o.columns then
-        return
-      end
-      local text = vim.fn.strcharpart(" Explorer", 0, width)
-      return {
-        { text = text .. (" "):rep(width - #text), link = "NvimTreeNormal" },
-        { text = "│", link = "BufferLineOffsetSeparator" },
+    if vim.api.nvim_win_get_config(win).relative == "" then
+      local buf = vim.api.nvim_win_get_buf(win)
+      local pos = vim.api.nvim_win_get_position(win)
+      row = math.min(row, pos[1])
+      top[#top + 1] = {
+        row = pos[1],
+        col = pos[2],
+        width = vim.api.nvim_win_get_width(win),
+        ft = vim.bo[buf].filetype,
+        panel = require("config.editor_window").is_side_panel(buf),
       }
     end
   end
+  top = vim.tbl_filter(function(w) return w.row == row end, top)
+  table.sort(top, function(a, b) return a.col < b.col end)
+
+  local first, last
+  for i, w in ipairs(top) do
+    if not w.panel then
+      first, last = first or i, i
+    end
+  end
+  -- Only panels up there: leave the last one's width to the tabs.
+  if not first then
+    first, last = #top, #top
+  end
+  return vim.list_slice(top, 1, first - 1), vim.list_slice(top, last + 1)
+end
+
+local function header(panels, separator_first)
+  local parts = {}
+  for _, w in ipairs(panels) do
+    local text = vim.fn.strcharpart(panel_title(w.ft), 0, w.width)
+    local label = { text = text .. (" "):rep(w.width - #text), link = "NvimTreeNormal" }
+    local separator = { text = "│", link = "BufferLineOffsetSeparator" }
+    vim.list_extend(parts, separator_first and { separator, label } or { label, separator })
+  end
+  return parts
+end
+
+local function left_header()
+  local left = side_panels()
+  return header(left, false)
+end
+
+local function right_header()
+  local _, right = side_panels()
+  return header(right, true)
 end
 
 -- The x on a tab, or a right-click. Bufferline's default is "bdelete!", which
@@ -81,7 +129,7 @@ return {
       end,
       close_command = close_tab,
       right_mouse_command = close_tab,
-      custom_areas = { left = explorer_header },
+      custom_areas = { left = left_header, right = right_header },
     }
     -- File-type and close glyphs are private-use. "x" and "<" are not.
     if not vim.g.have_nerd_font then

@@ -21,7 +21,7 @@ return {
         css = prettier,
         html = prettier,
         markdown = prettier,
-        python = { "ruff_format", lsp_format = "fallback" },
+        python = { "ruff_organize_imports", "ruff_format", lsp_format = "fallback" },
         java = { lsp_format = "prefer" },
         lua = { "stylua", lsp_format = "fallback" },
       },

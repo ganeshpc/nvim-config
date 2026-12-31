@@ -71,6 +71,8 @@ opt.splitkeep = "screen"
 
 -- Mouse, true color, and the system clipboard (pbcopy / pbpaste on macOS).
 opt.mouse = "a"
+-- Lines (ver) and columns (hor) per wheel tick. Neovim's default is ver:3,hor:6.
+opt.mousescroll = "ver:2,hor:6"
 opt.termguicolors = true
 opt.clipboard = "unnamedplus"
 opt.winborder = "rounded"
