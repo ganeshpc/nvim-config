@@ -93,6 +93,11 @@ map("n", "<leader>uf", function()
   vim.notify("Format on save: " .. (vim.g.format_on_save and "on" or "off"))
 end, { desc = "Toggle format on save" })
 
+map("n", "<leader>ua", function()
+  vim.g.autosave = not vim.g.autosave
+  vim.notify("Autosave: " .. (vim.g.autosave and "on" or "off"))
+end, { desc = "Toggle autosave" })
+
 -- Problems panel. Ctrl-Shift-M needs the kitty protocol; Ctrl-M alone is Enter.
 map("n", "<C-S-m>", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Problems panel" })
 map("n", "<C-S-M>", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Problems panel" })

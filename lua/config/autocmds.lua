@@ -40,6 +40,9 @@ require("config.runner").setup()
 -- Closing a file goes to the previously opened one, not the explorer.
 require("config.close").setup()
 
+-- Named files save themselves, and a clean buffer picks up edits from disk.
+require("config.autosave").setup()
+
 -- Ruff is the linter/formatter; basedpyright owns hover so the two don't fight.
 vim.api.nvim_create_autocmd("LspAttach", {
   group = group,
