@@ -4,6 +4,10 @@ local group = vim.api.nvim_create_augroup("user_config", { clear = true })
 -- while the command that opened it is still running.
 require("config.editor_window").setup()
 
+-- Treesitter fold arrows. After editor_window so a panel window is classified
+-- the same way when a buffer first shows up.
+require("config.folds").setup()
+
 -- Brief flash on yank, same idea as VS Code's "copied" cue.
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = group,

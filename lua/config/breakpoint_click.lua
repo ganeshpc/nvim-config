@@ -43,6 +43,11 @@ function M.setup()
   -- A quick second click arrives as <2-LeftMouse>, and so on up to 4.
   for _, key in ipairs({ "<LeftMouse>", "<2-LeftMouse>", "<3-LeftMouse>", "<4-LeftMouse>" }) do
     vim.keymap.set({ "n", "x", "i" }, key, function()
+      -- The fold arrow sits in the gutter too. It toggles that fold and
+      -- never a breakpoint, including the blank cells with no arrow.
+      if require("config.folds").click() then
+        return "<Ignore>"
+      end
       local win, line = gutter_target()
       if not win then
         return key
